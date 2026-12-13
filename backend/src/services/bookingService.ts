@@ -1,4 +1,5 @@
 import { ForbiddenError, NotFoundError, ValidationError } from '../errors';
+import { roundToCents } from '../money';
 import type { BookingRepository } from '../repositories/bookingRepository';
 import type { EventRepository } from '../repositories/eventRepository';
 import type { Booking, BookingWithEvent, Clock, Event } from '../types';
@@ -40,7 +41,7 @@ export class BookingService {
         userId,
         eventId,
         tickets,
-        totalPrice: Math.round(event.price * tickets * 100) / 100,
+        totalPrice: roundToCents(event.price * tickets),
         bookedAt: now.toISOString(),
         status: 'confirmed',
       });

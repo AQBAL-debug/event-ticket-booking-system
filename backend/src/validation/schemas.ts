@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EVENT_CATEGORIES } from '../types';
 import { ValidationError } from '../errors';
+import { roundToCents } from '../money';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -41,7 +42,7 @@ export const eventSchema = z.object({
   price: z
     .number({ error: 'price must be a number' })
     .nonnegative('price cannot be negative')
-    .transform((price) => Math.round(price * 100) / 100),
+    .transform(roundToCents),
   seatsAvailable: z
     .number({ error: 'seatsAvailable must be a number' })
     .int('seatsAvailable must be a whole number')
