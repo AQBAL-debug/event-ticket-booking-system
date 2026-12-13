@@ -12,11 +12,11 @@ import type { NewEvent } from './types';
 
 const DB_FILE = process.env.DATABASE_FILE ?? path.join(__dirname, '..', 'data', 'tickets.db');
 
-/** A date `days` from now at the given UTC hour, so seeded events are always upcoming. */
+/** A date `days` from now at the given local hour, so seeded events are always upcoming. */
 function inDays(days: number, hour: number): string {
   const d = new Date();
-  d.setUTCDate(d.getUTCDate() + days);
-  d.setUTCHours(hour, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  d.setHours(hour, 0, 0, 0);
   return d.toISOString();
 }
 

@@ -40,9 +40,14 @@ export function Modal({
 
   useEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal?.();
-    if (!open && dialog.open) dialog.close?.();
+    if (!dialog || !open) return;
+    // showModal gives a backdrop, focus trap and Esc-to-close. jsdom (tests) lacks it,
+    // so fall back to simply marking the dialog open there.
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    return () => {
+      if (dialog.open && typeof dialog.close === 'function') dialog.close();
+    };
   }, [open]);
 
   if (!open) return null;
@@ -50,9 +55,13 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      open
       aria-label={title}
-      onClose={onClose}
+      // Esc fires "cancel"; we close via React state rather than the native
+      // "close" event, which also fires when the effect cleanup closes the dialog.
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onClick={(e) => e.target === ref.current && onClose()}
       className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl bg-paper p-0 text-ink shadow-2xl backdrop:bg-ink/50 backdrop:backdrop-blur-sm"
     >
