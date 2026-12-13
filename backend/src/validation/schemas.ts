@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { EVENT_CATEGORIES } from '../types';
 import { ValidationError } from '../errors';
 
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
 /** Accepts any string Date can parse and normalises it to an ISO-8601 UTC string. */
 const isoDateTime = z
   .string({ error: 'date is required' })
@@ -48,6 +50,62 @@ export const eventSchema = z.object({
 
 /** For updates every field is optional, and no defaults are filled in. */
 export const eventUpdateSchema = eventSchema.extend({ description: z.string().trim().max(2000) }).partial();
+
+const optionalNumber = (field: string) =>
+  z
+    .string()
+    .optional()
+    .transform((value, ctx) => {
+      if (value === undefined || value === '') return undefined;
+      const parsed = Number(value);
+      if (Number.isNaN(parsed)) {
+        ctx.addIssue({ code: 'custom', message: `${field} must be a number` });
+        return z.NEVER;
+      }
+      return parsed;
+    });
+
+/**
+ * A date-only bound covers that whole day: `from` starts at 00:00 and `to`
+ * ends at 23:59:59.999 (UTC), so "to=2030-05-31" includes events on the 31st.
+ */
+const dateBound = (field: string, edge: 'start' | 'end') =>
+  z
+    .string()
+    .optional()
+    .transform((value, ctx) => {
+      if (value === undefined || value === '') return undefined;
+      const input = DATE_ONLY.test(value)
+        ? `${value}T${edge === 'start' ? '00:00:00.000' : '23:59:59.999'}Z`
+        : value;
+      const time = Date.parse(input);
+      if (Number.isNaN(time)) {
+        ctx.addIssue({ code: 'custom', message: `${field} must be a valid date` });
+        return z.NEVER;
+      }
+      return new Date(time).toISOString();
+    });
+
+const optionalText = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => value || undefined);
+
+export const searchSchema = z.object({
+  name: optionalText,
+  venue: optionalText,
+  category: z
+    .union([z.literal(''), z.enum(EVENT_CATEGORIES)], {
+      error: `category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
+    })
+    .optional()
+    .transform((value) => value || undefined),
+  from: dateBound('from', 'start'),
+  to: dateBound('to', 'end'),
+  minPrice: optionalNumber('minPrice'),
+  maxPrice: optionalNumber('maxPrice'),
+});
 
 /** Parses input against a schema, turning the first problem into a readable 400 error. */
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {

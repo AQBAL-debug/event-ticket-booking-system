@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAdmin } from '../middleware/auth';
 import type { EventService } from '../services/eventService';
-import { eventSchema, eventUpdateSchema, parse, parseId } from '../validation/schemas';
+import { eventSchema, eventUpdateSchema, parse, parseId, searchSchema } from '../validation/schemas';
 
 /** /api/events — every route expects `authenticate` to have run already. */
 export function eventRoutes(events: EventService): Router {
@@ -9,6 +9,11 @@ export function eventRoutes(events: EventService): Router {
 
   router.get('/', (_req, res) => {
     res.json(events.listUpcoming());
+  });
+
+  // Declared before "/:id" so "search" is not read as an id.
+  router.get('/search', (req, res) => {
+    res.json(events.search(parse(searchSchema, req.query)));
   });
 
   router.get('/:id', (req, res) => {

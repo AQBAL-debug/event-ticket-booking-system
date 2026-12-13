@@ -1,5 +1,5 @@
 import type { Db } from '../db/database';
-import type { Event, EventCategory, NewEvent } from '../types';
+import type { Event, EventCategory, EventSearchCriteria, NewEvent } from '../types';
 
 interface EventRow {
   id: number;
@@ -54,12 +54,42 @@ export class EventRepository {
     return row && toEvent(row);
   }
 
-  /** Events starting after `afterIso`, soonest first. */
-  findUpcoming(afterIso: string): Event[] {
-    const rows = this.db
-      .prepare('SELECT * FROM events WHERE date > ? ORDER BY date ASC, id ASC')
-      .all(afterIso) as EventRow[];
-    return rows.map(toEvent);
+  /** Events starting after `afterIso` that match every given criterion, soonest first. */
+  search(afterIso: string, criteria: EventSearchCriteria = {}): Event[] {
+    const clauses = ['date > @afterIso'];
+    const params: Record<string, unknown> = { afterIso };
+
+    if (criteria.name) {
+      clauses.push("name LIKE @name ESCAPE '\\'");
+      params.name = `%${escapeLike(criteria.name)}%`;
+    }
+    if (criteria.venue) {
+      clauses.push("venue LIKE @venue ESCAPE '\\'");
+      params.venue = `%${escapeLike(criteria.venue)}%`;
+    }
+    if (criteria.category) {
+      clauses.push('category = @category');
+      params.category = criteria.category;
+    }
+    if (criteria.from) {
+      clauses.push('date >= @from');
+      params.from = criteria.from;
+    }
+    if (criteria.to) {
+      clauses.push('date <= @to');
+      params.to = criteria.to;
+    }
+    if (criteria.minPrice !== undefined) {
+      clauses.push('price >= @minPrice');
+      params.minPrice = criteria.minPrice;
+    }
+    if (criteria.maxPrice !== undefined) {
+      clauses.push('price <= @maxPrice');
+      params.maxPrice = criteria.maxPrice;
+    }
+
+    const sql = `SELECT * FROM events WHERE ${clauses.join(' AND ')} ORDER BY date ASC, id ASC`;
+    return (this.db.prepare(sql).all(params) as EventRow[]).map(toEvent);
   }
 
   create(input: NewEvent): Event {
@@ -82,4 +112,9 @@ export class EventRepository {
   delete(id: number): boolean {
     return this.db.prepare('DELETE FROM events WHERE id = ?').run(id).changes > 0;
   }
+}
+
+/** Escapes LIKE wildcards so user input such as "50%" is matched literally. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }

@@ -1,6 +1,6 @@
 import { ConflictError, NotFoundError } from '../errors';
 import type { EventRepository } from '../repositories/eventRepository';
-import type { Clock, Event, NewEvent } from '../types';
+import type { Clock, Event, EventSearchCriteria, NewEvent } from '../types';
 
 /** Business rules for creating, finding and changing events. */
 export class EventService {
@@ -10,7 +10,11 @@ export class EventService {
   ) {}
 
   listUpcoming(): Event[] {
-    return this.events.findUpcoming(this.now().toISOString());
+    return this.events.search(this.now().toISOString());
+  }
+
+  search(criteria: EventSearchCriteria): Event[] {
+    return this.events.search(this.now().toISOString(), criteria);
   }
 
   get(id: number): Event {
