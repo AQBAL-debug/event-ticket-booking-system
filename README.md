@@ -1,73 +1,123 @@
 # Stubs — Event Ticket Booking System
 
-A full-stack ticket booking app built test-first for the Incubyte TDD kata. Users register, browse and search upcoming events, book tickets and manage their bookings. Admins create, edit and delete events and add seats.
+Stubs is a full-stack Event Ticket Booking System developed as part of the **Incubyte TDD Kata Assessment**.
 
-| | |
-|---|---|
-| **Backend** | Node.js · TypeScript · Express 5 · SQLite (better-sqlite3) · JWT · zod |
-| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS 4 · React Router |
-| **Tests** | Jest + Supertest (API) · Vitest + Testing Library (UI) |
+The application allows users to discover upcoming events, search and filter events, book tickets, and manage their reservations. Administrators can create, update and delete events and manage seat availability.
+
+My objective was to develop a functional, maintainable and user-friendly application while following Test-Driven Development, clean coding practices, and responsible AI-assisted development.
 
 ![Events dashboard](docs/screenshots/02-events.png)
 
----
+## Technology Stack
 
-## Contents
+| Component | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router |
+| Backend | Node.js, TypeScript, Express 5 |
+| Database | SQLite, better-sqlite3 |
+| Authentication | JWT |
+| Validation | Zod |
+| Backend Testing | Jest, Supertest |
+| Frontend Testing | Vitest, Testing Library |
+| Version Control | Git, GitHub |
+| Development Environment | Visual Studio Code |
+| AI Assistance | Claude Code, ChatGPT |
+
+## Table of Contents
 
 - [Features](#features)
-- [Running it locally](#running-it-locally)
-- [API reference](#api-reference)
-- [Business rules](#business-rules)
+- [Running Locally](#running-locally)
+- [API Reference](#api-reference)
+- [Business Rules](#business-rules)
 - [Architecture](#architecture)
 - [Testing](#testing)
+- [Test-Driven Development](#test-driven-development)
 - [Screenshots](#screenshots)
 - [My AI Usage](#my-ai-usage)
+- [Learning Outcomes](#learning-outcomes)
 
 ---
 
 ## Features
 
-**Everyone (logged in)**
-- Register and log in; the session survives a page refresh.
-- See all upcoming events, soonest first.
-- Search by name, filter by category chips, and open the filter panel for venue, date range and price range.
-- Book tickets: pick a count, see the total update live, confirm. The **Book** button is disabled (and says why) when an event is sold out or has started.
-- **My Bookings**: upcoming and past/cancelled tabs, with **Cancel** on every booking that can still be cancelled.
+### User Features
 
-**Admins**
-- **Manage events**: create, edit and delete events, and add seats, with a quick summary of upcoming events, seats on sale and sold-out events.
+- Secure user registration and login.
+- Persistent authentication across page refreshes.
+- Browse upcoming events in chronological order.
+- Search events by name.
+- Filter events by venue, category, date range and price.
+- View available seats and ticket prices.
+- Book multiple tickets with real-time price calculation.
+- View upcoming, past and cancelled bookings.
+- Cancel eligible bookings before the event starts.
+- Automatic seat restoration after cancellation.
+- Responsive interface for desktop and mobile devices.
+
+### Administrator Features
+
+- Create new events.
+- Edit existing event details.
+- Delete events.
+- Add available seats.
+- View upcoming events and sold-out events.
+- Monitor available seat inventory.
+- Role-based access control.
 
 ---
 
-## Running it locally
+## Running Locally
 
-**Prerequisites:** Node.js 20 or newer (built and tested on Node 22) and npm. No database server is needed: SQLite stores everything in a file.
+### Prerequisites
 
-### 1. Backend (API on http://localhost:4000)
+- Node.js 20 or newer (developed and tested using Node.js 22)
+- npm
+- Git
+
+No external database server is required because the application uses SQLite.
+
+### 1. Backend Setup
+
+Open a terminal and execute:
 
 ```bash
 cd backend
 npm install
-npm run seed      # optional: adds 8 sample upcoming events
-npm run dev       # starts the API with auto-reload
+npm run seed
+npm run dev
 ```
 
-On first start the API creates `backend/data/tickets.db` and an admin account.
+The seed command is optional and adds eight sample upcoming events.
 
-| Environment variable | Default | Purpose |
+The backend runs at:
+
+http://localhost:4000
+
+On the first startup, the application automatically creates the SQLite database and a default administrator account.
+
+### Environment Variables
+
+| Variable | Default | Description |
 |---|---|---|
-| `PORT` | `4000` | API port |
-| `JWT_SECRET` | dev-only value (a warning is printed) | Secret used to sign tokens. **Set this in any real deployment.** |
-| `DATABASE_FILE` | `backend/data/tickets.db` | SQLite file location |
-| `ADMIN_EMAIL` | `admin@tickets.local` | Admin account created on startup |
-| `ADMIN_PASSWORD` | `admin123` | Its password |
-| `CORS_ORIGIN` | any origin | Comma-separated allowed origins |
+| PORT | 4000 | Backend server port |
+| JWT_SECRET | Development-only value | JWT signing secret |
+| DATABASE_FILE | backend/data/tickets.db | SQLite database location |
+| ADMIN_EMAIL | admin@tickets.local | Default administrator email |
+| ADMIN_PASSWORD | admin123 | Default administrator password |
+| CORS_ORIGIN | Any origin | Allowed frontend origins |
 
-For production: `npm run build && npm start`.
+For production environments, configure a strong JWT secret, secure administrator credentials and restricted CORS origins.
 
-### 2. Frontend (app on http://localhost:5173)
+### Production Backend Build
 
-In a second terminal:
+```bash
+npm run build
+npm start
+```
+
+### 2. Frontend Setup
+
+Open another terminal:
 
 ```bash
 cd frontend
@@ -75,127 +125,487 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The dev server forwards `/api` requests to the backend on port 4000. To point a production build at an API elsewhere, set `VITE_API_URL` (for example `VITE_API_URL=https://api.example.com npm run build`).
+The frontend runs at:
 
-### 3. Log in
+http://localhost:5173
 
-- **Admin:** `admin@tickets.local` / `admin123` (or your `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
-- **User:** register a new account from the login page. Registration always creates a regular user; there is no way to make yourself an admin.
+The Vite development server forwards API requests to the backend running on port 4000.
 
----
+For production builds, the backend URL can be configured using `VITE_API_URL`.
 
-## API reference
+### 3. Demo Login
 
-All endpoints except `/api/auth/*` and `/api/health` need `Authorization: Bearer <token>`. Errors are returned as `{ "error": "message" }`.
+**Administrator**
 
-| Method | Path | Who | Description |
-|---|---|---|---|
-| POST | `/api/auth/register` | anyone | `{ name, email, password }` → `201 { token, user }` |
-| POST | `/api/auth/login` | anyone | `{ email, password }` → `{ token, user }` |
-| GET | `/api/events` | user | Upcoming events, soonest first |
-| GET | `/api/events/search` | user | Query: `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` |
-| GET | `/api/events/:id` | user | One event |
-| POST | `/api/events` | admin | Create an event |
-| PUT | `/api/events/:id` | admin | Update any subset of fields |
-| DELETE | `/api/events/:id` | admin | Delete an event (and its bookings) |
-| POST | `/api/events/:id/book` | user | `{ "tickets": 2 }` → `201` booking |
-| POST | `/api/events/:id/add-seats` | admin | `{ "seats": 50 }` → updated event |
-| GET | `/api/bookings/me` | user | Caller's bookings with event details, newest first |
-| POST | `/api/bookings/:id/cancel` | owner | Cancel a booking |
+- Email: admin@tickets.local
+- Password: admin123
 
-**Event fields:** `id`, `code` (unique, stored upper-case), `name`, `venue`, `category` (`concert`, `conference`, `sports`, `theatre`, `comedy`, `festival`), `description` (optional), `date` (ISO-8601), `price`, `seatsAvailable`.
+These credentials are intended only for local development and demonstration.
 
-**Booking fields:** `id`, `userId`, `eventId`, `tickets`, `totalPrice`, `bookedAt`, `status` (`confirmed` or `cancelled`).
+**Regular User**
 
-Status codes: `400` invalid input or a broken business rule, `401` not logged in, `403` not allowed, `404` not found, `409` duplicate event code or email.
+Register a new account using the registration page. Public registration creates regular users only.
 
 ---
 
-## Business rules
+## API Reference
 
-Each rule below is covered by tests in [`backend/tests`](backend/tests).
+All protected endpoints require a valid JWT token.
 
-| Rule | How it is enforced |
+```http
+Authorization: Bearer <token>
+```
+
+### Authentication APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /api/auth/register | Register a new user |
+| POST | /api/auth/login | Authenticate a user |
+
+### Event APIs
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | /api/events | Authenticated user |
+| GET | /api/events/search | Authenticated user |
+| GET | /api/events/:id | Authenticated user |
+| POST | /api/events | Admin |
+| PUT | /api/events/:id | Admin |
+| DELETE | /api/events/:id | Admin |
+
+### Booking APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /api/events/:id/book | Book event tickets |
+| POST | /api/events/:id/add-seats | Admin adds available seats |
+| GET | /api/bookings/me | Retrieve personal bookings |
+| POST | /api/bookings/:id/cancel | Cancel an owned booking |
+
+### Event Search Parameters
+
+- name
+- venue
+- category
+- from
+- to
+- minPrice
+- maxPrice
+
+### Event Data
+
+Each event contains:
+
+- id
+- code
+- name
+- venue
+- category
+- description
+- date
+- price
+- seatsAvailable
+
+Supported event categories include concerts, conferences, sports, theatre, comedy and festivals.
+
+### Booking Data
+
+Each booking contains:
+
+- id
+- userId
+- eventId
+- tickets
+- totalPrice
+- bookedAt
+- status
+
+### HTTP Status Codes
+
+| Status | Meaning |
 |---|---|
-| **Unique event code** | Checked on create and update (an event can keep its own code). The database also has a `UNIQUE` constraint. `409` with a clear message. |
-| **Ticket count** | Must be a whole number ≥ 1 and ≤ seats available. Strings, decimals, 0 and negatives are rejected with `400` and seats stay unchanged. |
-| **No past events** | An event can't be booked from its exact start time onwards. |
-| **Booking record** | Stores user, event, tickets, total price (price *at booking time* × tickets), booked-at time and status. Later price changes don't affect existing bookings. |
-| **Cancellation** | Owner only (`403` otherwise), before the event starts, and only once. Cancelling returns the tickets to the event. |
-| **No overselling** | Seats are taken with a conditional `UPDATE … WHERE seats_available >= n` inside a transaction, so two requests can never sell the same last seat. |
+| 200 | Successful request |
+| 201 | Resource created successfully |
+| 400 | Invalid input or business rule violation |
+| 401 | Authentication required |
+| 403 | Access forbidden |
+| 404 | Resource not found |
+| 409 | Duplicate event code or email |
 
-Choices the brief left open:
-- **Deleting an event** also deletes its bookings (`ON DELETE CASCADE`). The admin UI warns about this before deleting.
-- **Search** only returns upcoming events, like the main list. A date-only `to` value covers that whole day.
-- **Event dates** may be set in the past by an admin (for example to correct a mistake); such events simply stop appearing and can't be booked.
+---
+
+## Business Rules
+
+The application enforces the following rules to maintain consistency and reliability.
+
+| Business Rule | Implementation |
+|---|---|
+| Unique event code | Validated during creation and updates, with a database UNIQUE constraint. |
+| Valid ticket quantity | Only positive whole numbers are accepted. |
+| Seat availability | Bookings cannot exceed the number of available seats. |
+| Event timing | Events cannot be booked once they have started. |
+| Booking price | The ticket price at booking time is preserved. |
+| Booking ownership | Only the booking owner can cancel a reservation. |
+| Cancellation deadline | Bookings can only be cancelled before the event starts. |
+| Duplicate cancellation | A booking cannot be cancelled more than once. |
+| Seat restoration | Cancelled tickets are returned to available inventory. |
+| Concurrent bookings | Conditional database updates and transactions prevent overselling. |
+
+### Additional Implementation Decisions
+
+- Deleting an event also removes its associated bookings using cascading deletion. The administrator receives a warning before deletion.
+- Event search returns upcoming events only.
+- Date-only upper search limits include the entire selected day.
+- Administrators can correct event dates, including setting past dates, but past events cannot be booked.
+- Monetary calculations are rounded consistently to cents.
 
 ---
 
 ## Architecture
 
-```
-backend/src
-├── app.ts              composition root: wires repositories → services → routes
-├── server.ts           entry point (env config, admin bootstrap, listen)
-├── seed.ts             sample data
-├── db/database.ts      schema and connection
-├── repositories/       SQL only: users, events, bookings
-├── services/           business rules: AuthService, EventService, BookingService
-├── routes/             HTTP only: parse input, call a service, send JSON
-├── middleware/         authenticate, requireAdmin, error handler
-├── validation/         zod schemas for every request body and query
-├── errors.ts           domain errors that carry their HTTP status
-└── money.ts            rounding to cents
+The backend follows a layered architecture with separation of concerns.
+
+```text
+React Frontend
+      |
+      v
+REST API - Express
+      |
+      v
+Routes and Middleware
+      |
+      v
+Business Logic - Services
+      |
+      v
+Repositories
+      |
+      v
+SQLite Database
 ```
 
-- **Layers with one job each.** Routes know HTTP but not SQL, services know the rules but not Express, and repositories know SQL but not the rules. Services throw domain errors (`ValidationError`, `ForbiddenError` and so on), and one error handler turns them into responses.
-- **Dependency injection.** `createApp({ db, jwtSecret, now })` receives its database and its clock. Tests pass an in-memory SQLite database and a clock they can move forward, which is how "event has started" and "upcoming only" are tested without waiting for real time to pass.
-- **Frontend.** `api/client.ts` is the only place that calls `fetch`. `lib/eventRules.ts` holds pure, unit-tested functions that mirror the server's rules so buttons can be disabled up front, while the server stays the source of truth. Pages hold their own state; `AuthContext` and `ToastContext` cover what is shared.
+### Backend Structure
+
+```text
+backend/src/
+├── app.ts
+├── server.ts
+├── seed.ts
+├── db/
+│   └── database.ts
+├── repositories/
+├── services/
+├── routes/
+├── middleware/
+├── validation/
+├── errors.ts
+└── money.ts
+```
+
+### Architectural Principles
+
+**Separation of Concerns**
+
+Routes handle HTTP requests, services enforce business rules, and repositories manage database operations.
+
+**Dependency Injection**
+
+The application receives its database, JWT secret and clock through dependency injection. This makes it possible to test time-dependent business rules using controlled clocks and isolated in-memory databases.
+
+**Centralized Error Handling**
+
+Domain-specific errors are converted into consistent HTTP responses through centralized middleware.
+
+**Input Validation**
+
+Zod schemas validate incoming request bodies and query parameters.
+
+**Frontend Organization**
+
+The frontend uses a centralized API client, reusable components, authentication context, notification context and dedicated event validation utilities.
+
+The backend remains the source of truth for business rule enforcement.
 
 ---
 
 ## Testing
 
+Testing is an important part of this project. Both backend functionality and frontend behaviour are covered by automated tests.
+
+### Backend Tests
+
 ```bash
-cd backend && npm test                   # 86 API tests
-cd backend && npm run test:coverage      # with coverage report (coverage/index.html)
-cd frontend && npm test                  # 20 UI tests
+cd backend
+npm test
 ```
 
-The backend tests are integration tests: each one builds a fresh app on its own in-memory SQLite database and calls it over HTTP with Supertest, so every test runs the real routing, validation, services and SQL.
+### Backend Coverage
 
-**Results:** backend 86/86 passing with 100% line coverage (98.9% of statements, 93.9% of branches); frontend 20/20 passing. The full output is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
-
-### TDD in the commit history
-
-The backend was built one feature at a time: a commit with failing tests, then the commit that makes them pass, then refactoring once the tests were green.
-
-```
-test(auth): add failing tests for register, login and protected routes        RED
-feat(auth): implement registration, login and JWT authentication              GREEN
-test(events): add failing tests for admin event management                    RED
-feat(events): implement admin event CRUD with unique event codes              GREEN
-test(events): add failing tests for event search                              RED
-feat(events): implement event search by name, venue, category, date and price GREEN (+ refactor of listing onto search)
-test(bookings): add failing tests for booking, add-seats, my bookings, cancel RED
-feat(bookings): implement booking, add-seats, my bookings and cancellation    GREEN
-refactor: extract roundToCents helper for money calculations                  REFACTOR
+```bash
+npm run test:coverage
 ```
 
-The frontend's rule functions and components followed the same pattern. Run `git log --oneline` to see the full history.
+The coverage report is generated at `coverage/index.html`.
+
+### Frontend Tests
+
+```bash
+cd frontend
+npm test
+```
+
+### Recorded Test Results
+
+| Metric | Result |
+|---|---|
+| Backend tests | 86/86 passed |
+| Frontend tests | 20/20 passed |
+| Total tests | 106 |
+| Total passed | 106 |
+| Failed tests | 0 |
+| Backend line coverage | 100% |
+| Backend statement coverage | 98.9% |
+| Backend branch coverage | 93.9% |
+
+The detailed test execution report is available at:
+
+[View Test Report](docs/TEST_REPORT.md)
+
+### Major Test Scenarios
+
+- User registration and authentication.
+- Invalid login credentials.
+- Duplicate user registration.
+- Protected route access.
+- Administrator authorization.
+- Event creation, updates and deletion.
+- Duplicate event code validation.
+- Event search and filtering.
+- Successful ticket booking.
+- Invalid ticket quantities.
+- Insufficient seat availability.
+- Booking after an event starts.
+- Booking ownership validation.
+- Booking cancellation.
+- Duplicate cancellation prevention.
+- Automatic seat restoration.
+- Frontend component behaviour.
+
+Backend integration tests use isolated in-memory SQLite databases and Supertest to exercise the actual API, validation, business logic and database operations.
+
+---
+
+## Test-Driven Development
+
+The project follows the Red-Green-Refactor methodology.
+
+### Red
+
+Write failing tests that define the expected functionality and business rules.
+
+### Green
+
+Implement the functionality required to make the tests pass.
+
+### Refactor
+
+Improve code organization, readability and maintainability while keeping the tests passing.
+
+### Development History
+
+```text
+test(auth): add failing tests for register, login and protected routes
+
+feat(auth): implement registration, login and JWT authentication
+
+test(events): add failing tests for admin event management
+
+feat(events): implement admin event CRUD with unique event codes
+
+test(events): add failing tests for event search
+
+feat(events): implement event search by name, venue, category, date and price
+
+test(bookings): add failing tests for booking, add-seats, my bookings, cancel
+
+feat(bookings): implement booking, add-seats, my bookings and cancellation
+
+refactor: extract roundToCents helper for money calculations
+```
+
+The development sequence can be inspected through the Git commit history.
+
+```bash
+git log --oneline
+```
 
 ---
 
 ## Screenshots
 
-| | |
-|---|---|
-| **Login** ![Login](docs/screenshots/01-login.png) | **Events dashboard** ![Events](docs/screenshots/02-events.png) |
-| **Category filter** ![Filter](docs/screenshots/03-search-filter.png) | **Booking dialog** ![Book](docs/screenshots/04-book-dialog.png) |
-| **My Bookings** ![My bookings](docs/screenshots/05-my-bookings.png) | **Admin: manage events** ![Admin](docs/screenshots/06-admin.png) |
-| **Admin: new event** ![New event](docs/screenshots/07-admin-new-event.png) | **Mobile** ![Mobile](docs/screenshots/08-mobile-events.png) |
+### Login Page
+
+![Login](docs/screenshots/01-login.png)
+
+### Events Dashboard
+
+![Events Dashboard](docs/screenshots/02-events.png)
+
+### Search and Category Filtering
+
+![Search and Filters](docs/screenshots/03-search-filter.png)
+
+### Ticket Booking
+
+![Ticket Booking](docs/screenshots/04-book-dialog.png)
+
+### My Bookings
+
+![My Bookings](docs/screenshots/05-my-bookings.png)
+
+### Administrator Dashboard
+
+![Admin Dashboard](docs/screenshots/06-admin.png)
+
+### Create New Event
+
+![Create Event](docs/screenshots/07-admin-new-event.png)
+
+### Mobile Responsive View
+
+![Mobile View](docs/screenshots/08-mobile-events.png)
 
 ---
 
-#   e v e n t - t i c k e t - b o o k i n g - s y s t e m  
- 
+## My AI Usage
+
+AI was used as a development assistant throughout this assessment. My approach was to combine AI-assisted implementation with my own understanding of the requirements, development decisions and project review.
+
+### AI Tools Used
+
+**Claude Code**
+
+Used as the primary coding assistant within Visual Studio Code for project planning, test creation, implementation, debugging, refactoring and documentation.
+
+**ChatGPT**
+
+Used to better understand the assessment requirements, review project documentation, clarify AI transparency requirements and prepare the final submission.
+
+### My Contribution to the Project
+
+My involvement included:
+
+- Providing the original assessment document and establishing the project requirements.
+- Reviewing and approving the proposed development plan and technology stack.
+- Directing the development process according to the assessment requirements.
+- Checking project progress during implementation.
+- Reviewing the reported functionality and testing results.
+- Reviewing and improving project documentation.
+- Preparing the repository and required submission materials.
+- Understanding the importance of maintaining authentic AI conversation history.
+
+I used AI to support the technical implementation rather than claiming that every line of code was written manually by me.
+
+### How I Used AI During Development
+
+**Requirement Analysis and Planning**
+
+I provided the assessment document to Claude Code and used its analysis to understand the required APIs, business rules, frontend features and development constraints.
+
+I approved the proposed architecture and development approach before proceeding with implementation.
+
+**Test-Driven Development**
+
+Claude assisted in drafting failing tests based on the assessment requirements and implementing the corresponding functionality.
+
+The test-first approach provided a structured way to evaluate the expected behaviour of authentication, event management, ticket booking and cancellation.
+
+**Backend Development**
+
+AI assisted with implementing REST APIs, authentication middleware, input validation, database repositories, business services and error handling.
+
+**Frontend Development**
+
+Claude assisted with building the React interface, responsive layouts, event filtering, booking dialogs, authentication screens and administrator dashboard.
+
+**Debugging and Refactoring**
+
+AI helped identify and address issues involving:
+
+- React StrictMode and booking dialog behaviour.
+- Tailwind CSS 4 compatibility.
+- Time zone handling in sample event data.
+- Duplicate monetary calculation logic.
+- Missing edge-case test coverage.
+
+**Documentation and Submission**
+
+Claude assisted with preparing the initial README and test report. I used ChatGPT to review and improve the documentation and understand the final submission requirements.
+
+### Impact of AI on My Development Workflow
+
+AI helped reduce the time required for repetitive implementation tasks, project scaffolding and test preparation.
+
+It also provided explanations of architectural decisions and helped identify edge cases that are important in a ticket booking application.
+
+However, AI-generated code and passing tests alone do not guarantee that an application meets every requirement. Understanding the business rules, reviewing the implementation and checking actual application behaviour remain important responsibilities.
+
+### Reflection on AI-Assisted Development
+
+This assessment helped me understand how AI can be integrated into a structured software development workflow.
+
+One important takeaway was that providing clear requirements and using tests as acceptance criteria can make AI-assisted development more reliable.
+
+I also understood the importance of validating real application behaviour rather than relying entirely on automated test results. Issues involving UI behaviour, framework compatibility and time zones demonstrate why practical application testing is necessary.
+
+For future projects, I would like to include more end-to-end browser tests and further strengthen my understanding of each implementation layer.
+
+### AI Conversation History
+
+The `prompts/` directory is used to maintain the original AI conversation history associated with this assessment.
+
+[View AI Conversation History](prompts/)
+
+The submission includes the original conversation exports or share links, with only permitted sensitive information redacted where necessary.
+
+### AI Co-Authorship
+
+AI assistance is acknowledged through co-authorship trailers in the Git commit history.
+
+The original commit history is retained to provide transparency about the development process.
+
+---
+
+## Learning Outcomes
+
+Through this assessment, I gained exposure to:
+
+- Full-stack application development using TypeScript.
+- REST API design and implementation.
+- JWT authentication and role-based authorization.
+- Relational database operations using SQLite.
+- Test-Driven Development and automated testing.
+- Database transactions and concurrent booking management.
+- Input validation and centralized error handling.
+- Responsive frontend development.
+- Git-based development workflows.
+- Responsible and transparent AI-assisted software development.
+
+---
+
+## Future Improvements
+
+- Online payment integration.
+- QR code-based event tickets.
+- Email booking confirmations.
+- Event recommendation system.
+- Waiting lists for sold-out events.
+- Advanced administrator analytics.
+- End-to-end browser testing using Playwright.
+
+---
+
+## Acknowledgements
+
+Developed as part of the **Incubyte TDD Kata Assessment**, with a focus on software craftsmanship, clean architecture, test-driven development, problem-solving and transparent AI-assisted development.
