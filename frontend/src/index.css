@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f6f1e7;
+  --color-paper-dark: #ece4d4;
+  --color-ink: #1b1a17;
+  --color-ink-soft: #57534a;
+  --color-accent: #e4572e;
+  --color-accent-dark: #c2431d;
+  --color-concert: #e4572e;
+  --color-conference: #2f6fdb;
+  --color-sports: #1f9d63;
+  --color-theatre: #8b3fd1;
+  --color-comedy: #e0a100;
+  --color-festival: #d6337a;
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility btn-primary {
+  @apply btn bg-ink text-paper hover:bg-accent;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-white hover:bg-accent-dark;
+}
+@utility btn-ghost {
+  @apply btn border border-ink/20 hover:border-ink hover:bg-ink/5;
+}
+@utility btn-danger {
+  @apply btn border border-red-700/30 text-red-700 hover:bg-red-700 hover:text-white;
+}
+@utility field {
+  @apply w-full rounded-xl border border-ink/15 bg-white/70 px-4 py-2.5 text-sm outline-none transition placeholder:text-ink-soft/60 focus:border-ink focus:bg-white;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft;
+}
+
+/* Ticket stub: notches cut into both sides at the perforation line. */
+.ticket {
+  --notch: 14px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--perf, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--perf, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--perf, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--perf, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+.grain {
+  background-image: radial-gradient(rgb(27 26 23 / 0.06) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+}
