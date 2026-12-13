@@ -1,10 +1,19 @@
 import { Router } from 'express';
-import { requireAdmin } from '../middleware/auth';
+import { currentUser, requireAdmin } from '../middleware/auth';
+import type { BookingService } from '../services/bookingService';
 import type { EventService } from '../services/eventService';
-import { eventSchema, eventUpdateSchema, parse, parseId, searchSchema } from '../validation/schemas';
+import {
+  addSeatsSchema,
+  bookingSchema,
+  eventSchema,
+  eventUpdateSchema,
+  parse,
+  parseId,
+  searchSchema,
+} from '../validation/schemas';
 
 /** /api/events — every route expects `authenticate` to have run already. */
-export function eventRoutes(events: EventService): Router {
+export function eventRoutes(events: EventService, bookings: BookingService): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {
@@ -32,6 +41,16 @@ export function eventRoutes(events: EventService): Router {
   router.delete('/:id', requireAdmin, (req, res) => {
     events.delete(parseId(req.params.id));
     res.status(204).end();
+  });
+
+  router.post('/:id/book', (req, res) => {
+    const { tickets } = parse(bookingSchema, req.body);
+    res.status(201).json(bookings.book(currentUser(req).id, parseId(req.params.id), tickets));
+  });
+
+  router.post('/:id/add-seats', requireAdmin, (req, res) => {
+    const { seats } = parse(addSeatsSchema, req.body);
+    res.json(events.addSeats(parseId(req.params.id), seats));
   });
 
   return router;

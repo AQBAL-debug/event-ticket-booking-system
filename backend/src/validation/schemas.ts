@@ -51,6 +51,16 @@ export const eventSchema = z.object({
 /** For updates every field is optional, and no defaults are filled in. */
 export const eventUpdateSchema = eventSchema.extend({ description: z.string().trim().max(2000) }).partial();
 
+const positiveWholeNumber = (message: string) => z.number({ error: message }).int(message).min(1, message);
+
+export const bookingSchema = z.object({
+  tickets: positiveWholeNumber('tickets must be a whole number of at least 1'),
+});
+
+export const addSeatsSchema = z.object({
+  seats: positiveWholeNumber('seats must be a whole number of at least 1'),
+});
+
 const optionalNumber = (field: string) =>
   z
     .string()

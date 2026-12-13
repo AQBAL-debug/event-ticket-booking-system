@@ -39,6 +39,12 @@ export class EventService {
     if (!this.events.delete(id)) throw new NotFoundError(`Event ${id} not found`);
   }
 
+  addSeats(id: number, seats: number): Event {
+    this.get(id);
+    this.events.addSeats(id, seats);
+    return this.get(id);
+  }
+
   /** Event codes are unique; `exceptId` lets an event keep its own code on update. */
   private assertCodeIsFree(code: string, exceptId?: number): void {
     const existing = this.events.findByCode(code);
