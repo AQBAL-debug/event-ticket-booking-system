@@ -197,32 +197,5 @@ The frontend's rule functions and components followed the same pattern. Run `git
 
 ---
 
-## My AI Usage
-
-> ✏️ **To the author:** this section describes how Claude Code was used, based on what happened in the session. Review it and rewrite it in your own words, especially the reflection, before you submit. You will be asked about it in the interview.
-
-### Tools used
-
-- **Claude Code** (Anthropic's coding agent, Claude Opus 5.5 model, in the VS Code extension): the only AI tool used. Every AI-assisted commit has a `Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>` trailer.
-
-### How I used it
-
-- **Reading the brief and planning:** I gave Claude the assessment PDF. It summarised the requirements, noticed that my project folder was inside an existing git repository in my home folder (the brief requires a fresh repository), and proposed the stack and folder layout. I approved the plan before any code was written.
-- **Writing tests first:** for each feature Claude drafted the failing tests from the business rules. I checked them against the brief, for example that the ticket count must be a *whole number* ≥ 1, that cancelling is only allowed *before* the event starts, and that booking at the exact start time counts as started.
-- **Implementing:** Claude wrote the code that made each set of tests pass, and each step was committed separately so the red → green history is visible.
-- **Refactoring and coverage:** Claude found the duplicated rounding code (refactor commit) and listed the paths the coverage report showed as untested, which became the edge-case tests.
-- **Frontend and design:** Claude built the React UI and the ticket-stub design, and wrote the component tests.
-- **Debugging:** Claude ran the real app, took screenshots with a headless browser and found three bugs the unit tests had missed: Tailwind 4 rejecting `@apply` on custom classes, the booking dialog closing immediately under React StrictMode, and the seed script using UTC hours. Each fix is its own commit.
-- **Documentation:** Claude drafted this README and the test report.
-
-### Reflection
-
-*(Replace with your own view. Some questions to answer: What did AI speed up most? Where did you have to correct it or check it carefully? What would you do differently?)*
-
-- Writing tests first gave the AI a precise target, and gave me a quick way to check its code without reading every line first.
-- The bugs that reached the running app (StrictMode double effects, a Tailwind 4 breaking change) were ones the unit tests could not catch. Running the real app and looking at it still mattered.
-- …
-
-### Chat history
-
-The complete, unedited Claude Code session is exported in [`prompts/`](prompts/).
+#   e v e n t - t i c k e t - b o o k i n g - s y s t e m  
+ 
